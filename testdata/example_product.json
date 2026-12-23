@@ -1,7 +1,7 @@
 {
   "id": "_example",
   "name": "Whole Milk",
-  "thumbnail": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Foodstuff_-_Whole_milk.jpg/640px-Foodstuff_-_Whole_milk.jpg",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Foodstuff_-_Whole_milk.jpg/640px-Foodstuff_-_Whole_milk.jpg",
   "unit": "100ml",
   "nutrients": {
     "energy": 61,

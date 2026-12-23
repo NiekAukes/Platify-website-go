@@ -1,9 +1,10 @@
-{{/* video-embed – Responsive video iframe container. Input: Section (with
+{{/* video-embed – Responsive YouTube iframe; other links render nothing. Input: Section (with
 .Title and .VideoLink) */}} {{define "video-embed"}}
+{{with youtubeEmbed .VideoLink}}
 <div class="recipe-section">
-  <h2>{{.Title}}</h2>
+  <h2>{{$.Title}}</h2>
   <div class="video-container">
-    <iframe src="{{.VideoLink}}" allowfullscreen></iframe>
+    <iframe src="{{.}}" allowfullscreen></iframe>
   </div>
 </div>
-{{end}}
+{{end}} {{end}}

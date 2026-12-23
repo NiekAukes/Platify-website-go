@@ -28,7 +28,7 @@ services:
       - PORT=8080
       - GIN_MODE=release
       # Override the API base URL if needed:
-      # - API_BASE_URL=https://platify.aukespot.com/
+      # - API_BASE_URL=https://platify.eu
     restart: unless-stopped
 
 volumes:

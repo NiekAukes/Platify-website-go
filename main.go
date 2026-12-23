@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -21,7 +22,7 @@ func apiBase() string {
 	if v := os.Getenv("API_BASE_URL"); v != "" {
 		return strings.TrimRight(v, "/")
 	}
-	return "https://platify.aukespot.com/"
+	return "https://platify.eu"
 }
 
 func listenAddr() string {
@@ -104,15 +105,28 @@ type ShoppingItem struct {
 type Product struct {
 	ID        string    `json:"id"`
 	Name      string    `json:"name"`
-	Thumbnail string    `json:"thumbnail"`
+	Image     string    `json:"image"`
 	Unit      string    `json:"unit"`
 	Nutrients Nutrients `json:"nutrients"`
 }
 
 // ─── Template helpers ────────────────────────────────────────────────────────
 
+var youtubeLink = regexp.MustCompile(
+	`^(?:https?://)?(?:(?:www\.|m\.)?youtube(?:-nocookie)?\.com/(?:watch\?(?:[^#]*&)?v=|embed/|shorts/|live/)|youtu\.be/)([\w-]{11})(?:[?&#/].*)?$`)
+
+// youtubeEmbed returns the embeddable URL for a YouTube link, or "" for any other link.
+func youtubeEmbed(link string) string {
+	m := youtubeLink.FindStringSubmatch(link)
+	if m == nil {
+		return ""
+	}
+	return "https://www.youtube-nocookie.com/embed/" + m[1]
+}
+
 func templateFuncMap() template.FuncMap {
 	return template.FuncMap{
+		"youtubeEmbed": youtubeEmbed,
 		// dict builds a map from key-value pairs for passing props to components.
 		//   Usage: {{template "hero-image" (dict "Src" .Image "Alt" .Name)}}
 		"dict": func(pairs ...any) map[string]any {
@@ -190,7 +204,8 @@ func fetchRecipe(id string) (*Recipe, error) {
 	}
 	defer resp.Body.Close()
 
-	if resp.StatusCode == http.StatusNotFound {
+	// The API answers 400 for a malformed recipe ID.
+	if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusBadRequest {
 		return nil, nil
 	}
 	if resp.StatusCode != http.StatusOK {
@@ -201,12 +216,11 @@ func fetchRecipe(id string) (*Recipe, error) {
 	if err := json.NewDecoder(resp.Body).Decode(&rr); err != nil {
 		return nil, err
 	}
-	fmt.Printf("Fetched recipe %q: %+v\n", id, rr.ContentJSON.Recipe)
 	return &rr.ContentJSON.Recipe, nil
 }
 
 func fetchProduct(id string) (*Product, error) {
-	url := apiBase() + "/products/" + id
+	url := apiBase() + "/api/v1/commonproduct/" + id
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
@@ -231,6 +245,12 @@ func fetchProduct(id string) (*Product, error) {
 	if err := json.NewDecoder(resp.Body).Decode(&product); err != nil {
 		return nil, err
 	}
+	// The API answers 200 with an empty product for an unknown ID.
+	if product.Name == "" {
+		return nil, nil
+	}
+	// Image paths are relative; the browser needs the public host, not API_BASE_URL.
+	product.Image = "https://platify.eu/api/" + product.Image
 	return &product, nil
 }
 
@@ -344,16 +364,21 @@ func main() {
 	router.SetHTMLTemplate(loadTemplates())
 	router.Static("/static", "./static")
 
-	router.GET("/", handleHome)
-	router.GET("/recipes/:id", handleRecipe)
-	router.GET("/products/:id", handleProduct)
-	router.GET("/privacy-policy", handlePrivacyPolicy)
-	router.GET("/faq", handleFAQ)
-	router.GET("/contact", handleContact)
-	router.GET("/how-it-works", handleHowItWorks)
+	// Gin does not answer HEAD for GET routes; link checkers and uptime monitors use it.
+	get := func(path string, handler gin.HandlerFunc) {
+		router.Match([]string{http.MethodGet, http.MethodHead}, path, handler)
+	}
+
+	get("/", handleHome)
+	get("/recipes/:id", handleRecipe)
+	get("/products/:id", handleProduct)
+	get("/privacy-policy", handlePrivacyPolicy)
+	get("/faq", handleFAQ)
+	get("/contact", handleContact)
+	get("/how-it-works", handleHowItWorks)
 
 	// file serving for app-ads.txt (for ad monetization compliance)
-	router.GET("/app-ads.txt", func(c *gin.Context) {
+	get("/app-ads.txt", func(c *gin.Context) {
 		c.File("static/app-ads.txt")
 		c.Header("Content-Type", "text/plain")
 	})
