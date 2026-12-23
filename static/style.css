@@ -410,58 +410,13 @@ a {
   margin-top: 36px;
 }
 
-/* ── Detail page (recipe) ─────────────────────────── */
-.detail-page {
-  min-height: 100vh;
-}
-
-.detail-hero {
-  position: relative;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
+/* ── Detail page photo ──────────────────────────────── */
 .detail-hero img {
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
   display: block;
   background: var(--primary-shadow);
-}
-
-.detail-hero .gradient {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 40%;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.45) 0%,
-    rgba(0, 0, 0, 0) 100%
-  );
-  pointer-events: none;
-}
-
-.detail-body {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 20px 25px 100px;
-}
-
-.detail-body h1 {
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
-  margin-bottom: 8px;
-}
-
-.detail-body .description {
-  margin-top: 16px;
-  font-size: 15px;
-  line-height: 1.55;
-  color: var(--dark-gray);
 }
 
 /* ── Tags / chips ──────────────────────────────────── */
@@ -630,119 +585,31 @@ html[data-theme="light"] .tag-chip.colored {
 }
 
 /* ── Nutrition ──────────────────────────────────────── */
-.nutrition-summary {
-  margin-bottom: 18px;
-}
-
-.nutrition-summary .energy-line {
-  font-size: 15px;
-  margin-bottom: 4px;
-}
-
-.nutrition-summary .energy-label {
-  color: var(--dark-gray);
-}
-
-.nutrition-summary .energy-value {
-  font-weight: 600;
-}
-
-.macros-line {
-  font-size: 15px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: baseline;
-}
-
-.macro-label {
-  color: var(--dark-gray);
-}
-
-.macro-value {
-  font-weight: 600;
-}
-
-.macro-sep {
-  color: var(--dark-gray);
-  margin: 0 4px;
-}
-
-.nutrition-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.nutrition-bar-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.nutrition-bar-label {
-  font-size: 13px;
-  font-weight: 600;
-  min-width: 64px;
-  text-align: right;
-}
-
-.nutrition-bar-track {
-  flex: 1;
-  height: 10px;
-  border-radius: 5px;
-  background: var(--primary-shadow);
-  overflow: hidden;
-}
-
-.nutrition-bar-fill {
-  height: 100%;
-  border-radius: 5px;
-}
-
-.nutrition-bar-amount {
-  font-size: 13px;
-  color: var(--dark-gray);
-  min-width: 44px;
-}
-
 .nutrition-items {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 14px;
+  font-size: 16px;
+}
+
+.nutrition-items :is(th, td) {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.nutrition-items tr:last-child :is(th, td) {
+  border-bottom: none;
 }
 
 .nutrition-items th {
   text-align: left;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
+  font-weight: 400;
   color: var(--dark-gray);
-  padding: 6px 8px;
-  border-bottom: 2px solid var(--border);
-}
-
-.nutrition-items th:not(:first-child) {
-  text-align: right;
 }
 
 .nutrition-items td {
-  font-size: 14px;
-  padding: 8px 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-.nutrition-items td:not(:first-child) {
   text-align: right;
-  white-space: nowrap;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--dark-gray);
-}
-
-.nutrition-items tr:last-child td {
-  border-bottom: none;
 }
 
 /* ── Video embed ────────────────────────────────────── */
@@ -764,19 +631,11 @@ html[data-theme="light"] .tag-chip.colored {
   border: none;
 }
 
-/* ── Recipe page ────────────────────────────────────── */
+/* ── Recipe and product pages ────────────────────────────────────── */
 .recipe-page {
   max-width: 1080px;
   margin: 0 auto;
   padding-bottom: 64px;
-}
-
-.recipe-page .detail-hero {
-  max-width: none;
-}
-
-.recipe-page .detail-hero .gradient {
-  display: none;
 }
 
 .recipe-page .placeholder-img {
@@ -919,6 +778,10 @@ html[data-theme="light"] .tag-chip.colored {
 /* Steps without a heading: line the text up with the number. */
 .recipe-page .step-text:first-child {
   margin-top: 7px;
+}
+
+.recipe-page .recipe-intro .recipe-section {
+  margin-top: 28px;
 }
 
 @media (min-width: 860px) {
@@ -1373,10 +1236,6 @@ details[open] > .faq-answer {
   .site-header nav a:hover {
     background: rgba(255, 255, 255, 0.08);
     color: #fff;
-  }
-
-  .detail-body {
-    padding: 16px 16px 80px;
   }
 
   .platify-footer {

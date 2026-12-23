@@ -1,12 +1,12 @@
 {
-  "id": "_example",
-  "name": "Whole Milk",
-  "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Foodstuff_-_Whole_milk.jpg/640px-Foodstuff_-_Whole_milk.jpg",
-  "unit": "100ml",
+  "name": "Potatoes new raw",
+  "group": "Potatoes and tubers",
   "nutrients": {
-    "energy": 61,
-    "carbs": 4.8,
-    "proteins": 3.2,
-    "fats": 3.3
-  }
+    "energy": 88,
+    "fats": 0,
+    "carbs": 19,
+    "proteins": 2
+  },
+  "thumbnail": "p64/potato.jpg",
+  "image": "https://platify.eu/api/p400/potato.jpg"
 }

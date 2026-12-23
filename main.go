@@ -114,11 +114,19 @@ type ShoppingItem struct {
 }
 
 type Product struct {
-	ID        string    `json:"id"`
-	Name      string    `json:"name"`
-	Image     string    `json:"image"`
-	Unit      string    `json:"unit"`
-	Nutrients Nutrients `json:"nutrients"`
+	ID        string           `json:"id"`
+	Name      string           `json:"name"`
+	Image     string           `json:"image"`
+	Unit      string           `json:"unit"`
+	Nutrients ProductNutrients `json:"nutrients"`
+}
+
+// ProductNutrients are per 100 g or ml; nil means unknown.
+type ProductNutrients struct {
+	Energy   *float64 `json:"energy"`
+	Carbs    *float64 `json:"carbs"`
+	Proteins *float64 `json:"proteins"`
+	Fats     *float64 `json:"fats"`
 }
 
 // ─── Ingredient nutrition ────────────────────────────────────────────────────

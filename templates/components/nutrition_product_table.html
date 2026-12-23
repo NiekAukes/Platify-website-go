@@ -1,37 +1,25 @@
 {{/* nutrition-product-table – Nutrition table for a single product. Input:
-Product (with .Nutrients and .Unit) */}} {{define "nutrition-product-table"}}
-<div class="recipe-section">
-  <h2>Nutrition</h2>
+Product (with .Nutrients and .Unit) */}}
+{{define "nutrition-product-table"}}
+<section class="recipe-section">
+  <h2>Nutrition per 100 {{or .Unit "g"}}</h2>
   <table class="nutrition-items">
-    <thead>
-      <tr>
-        <th>Nutrient</th>
-        <th>Per 100{{if .Unit}} {{.Unit}}{{else}}g{{end}}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {{if .Nutrients.Energy}}
-      <tr>
-        <td>Energy</td>
-        <td>{{formatFloat .Nutrients.Energy}} kcal</td>
-      </tr>
-      {{end}} {{if .Nutrients.Carbs}}
-      <tr>
-        <td>Carbohydrates</td>
-        <td>{{formatFloat .Nutrients.Carbs}} g</td>
-      </tr>
-      {{end}} {{if .Nutrients.Proteins}}
-      <tr>
-        <td>Protein</td>
-        <td>{{formatFloat .Nutrients.Proteins}} g</td>
-      </tr>
-      {{end}} {{if .Nutrients.Fats}}
-      <tr>
-        <td>Fat</td>
-        <td>{{formatFloat .Nutrients.Fats}} g</td>
-      </tr>
-      {{end}}
-    </tbody>
+    <tr>
+      <th scope="row">Energy</th>
+      <td>{{with .Nutrients.Energy}}{{formatFloat .}} kcal{{else}}Unknown{{end}}</td>
+    </tr>
+    <tr>
+      <th scope="row">Carbs</th>
+      <td>{{with .Nutrients.Carbs}}{{formatFloat .}} g{{else}}Unknown{{end}}</td>
+    </tr>
+    <tr>
+      <th scope="row">Protein</th>
+      <td>{{with .Nutrients.Proteins}}{{formatFloat .}} g{{else}}Unknown{{end}}</td>
+    </tr>
+    <tr>
+      <th scope="row">Fat</th>
+      <td>{{with .Nutrients.Fats}}{{formatFloat .}} g{{else}}Unknown{{end}}</td>
+    </tr>
   </table>
-</div>
+</section>
 {{end}}

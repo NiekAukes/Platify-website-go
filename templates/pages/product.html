@@ -1,18 +1,20 @@
 {{/* product – Product detail page with nutrition information. Input: Product
-struct */}} {{define "product"}}
+struct */}}
+{{define "product"}}
 <!doctype html>
 <html lang="en">
   {{template "head" (printf "%s – Platify" .Name)}}
   <body>
     {{template "theme-toggle" ""}}
-    <div class="detail-page">
-      {{template "hero-image" (dict "Src" .Image "Alt" .Name)}}
-
-      <div class="detail-body">
-        <h1>{{.Name}}</h1>
-        {{template "nutrition-product-table" .}}
+    <main class="recipe-page">
+      <div class="recipe-top">
+        {{template "hero-image" (dict "Src" .Image "Alt" .Name)}}
+        <div class="recipe-intro">
+          <h1>{{.Name}}</h1>
+          {{template "nutrition-product-table" .}}
+        </div>
       </div>
-    </div>
+    </main>
 
     {{template "platify-badge" "Platify"}}
   </body>

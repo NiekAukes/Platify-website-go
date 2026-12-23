@@ -75,6 +75,20 @@ func TestIngredientSummary(t *testing.T) {
 	}
 }
 
+func TestProductPageShowsZeroNutrients(t *testing.T) {
+	var b strings.Builder
+	energy, fats := 88.0, 0.0
+	p := Product{Name: "Potatoes", Nutrients: ProductNutrients{Energy: &energy, Fats: &fats}}
+	if err := loadTemplates().ExecuteTemplate(&b, "product", p); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Nutrition per 100 g", "88 kcal", "<td>0 g</td>", "<td>Unknown</td>"} {
+		if !strings.Contains(b.String(), want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+}
+
 func TestIngredientTotalsFromApp(t *testing.T) {
 	// The Nutrition section holds per-100 g values and must not override the totals.
 	r := Recipe{Sections: []Section{

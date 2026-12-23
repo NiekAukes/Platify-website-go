@@ -1,8 +1,7 @@
-{{/* hero-image – Detail page hero with gradient overlay and image/placeholder.
+{{/* hero-image – Detail page hero with image or placeholder.
 Input: map with keys "Src" (image URL) and "Alt" (alt text) */}} {{define
 "hero-image"}}
 <div class="detail-hero">
-  <div class="gradient"></div>
   {{if .Src}}
   <img src="{{.Src}}" alt="{{.Alt}}" />
   {{else}}
