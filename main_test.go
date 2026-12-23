@@ -3,6 +3,9 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -159,6 +162,8 @@ func TestSearchIndexing(t *testing.T) {
 			w.Write([]byte(`{"content_json":{"recipe":{"name":"Bread","image":"https://example.com/a.jpg?x=1&y=2"}}}`))
 		case "/api/v1/commonproduct/1":
 			w.Write([]byte(`{"name":"Potato","image":"p400/potato.jpg"}`))
+		case "/api/v1/commonproduct/3":
+			w.Write([]byte(`{"name":"Capers","image":"p400/"}`))
 		default:
 			w.WriteHeader(http.StatusNotFound)
 		}
@@ -178,6 +183,7 @@ func TestSearchIndexing(t *testing.T) {
 	}{
 		"/recipes/1":  {200, `og:image" content="https://example.com/a.jpg?x=1&amp;y=2"`},
 		"/products/1": {200, `og:image" content="https://platify.eu/api/p400/potato.jpg"`},
+		"/products/3": {200, `og:image" content="https://platify.eu/static/icons/platify_share.png"`},
 		"/recipes/2":  {404, "<h1>Recipe not found</h1>"},
 		"/products/2": {404, "<h1>Product not found</h1>"},
 	} {
@@ -205,5 +211,34 @@ func TestSearchIndexing(t *testing.T) {
 	}
 	if w := get("/robots.txt"); w.Code != 200 || !strings.Contains(w.Body.String(), "Sitemap:") {
 		t.Errorf("robots.txt: status %d", w.Code)
+	}
+	if w := get("/nope"); w.Code != 404 || !strings.Contains(w.Body.String(), "<h1>Page not found</h1>") {
+		t.Errorf("unknown page: status %d, body %q", w.Code, w.Body.String())
+	}
+	if w := get("/favicon.ico"); w.Code != 200 {
+		t.Errorf("favicon.ico: status %d", w.Code)
+	}
+}
+
+// The self-hosted icon font holds only the icons in use, so a new icon needs a rule in fonts.css.
+func TestIconsAreInFontsCSS(t *testing.T) {
+	css, err := os.ReadFile("static/fonts/fonts.css")
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, _ := filepath.Glob("templates/*/*.html")
+	if len(files) == 0 {
+		t.Fatal("no templates found")
+	}
+	for _, file := range files {
+		html, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, icon := range regexp.MustCompile(`\bri-[a-z0-9-]+`).FindAllString(string(html), -1) {
+			if !strings.Contains(string(css), "."+icon+"::before") {
+				t.Errorf("%s: %s is missing from fonts.css", file, icon)
+			}
+		}
 	}
 }

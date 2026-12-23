@@ -439,8 +439,13 @@ func fetchProduct(id string) (*Product, error) {
 	if product.Name == "" {
 		return nil, nil
 	}
-	// Image paths are relative; the browser needs the public host, not API_BASE_URL.
-	product.Image = "https://platify.eu/api/" + product.Image
+	// Without a photo the API sends only the folder ("p400/").
+	if product.Image == "" || strings.HasSuffix(product.Image, "/") {
+		product.Image = ""
+	} else {
+		// Image paths are relative; the browser needs the public host, not API_BASE_URL.
+		product.Image = "https://platify.eu/api/" + product.Image
+	}
 	return &product, nil
 }
 
@@ -582,8 +587,15 @@ func newRouter() *gin.Engine {
 	// Digital Asset Links: lets Android verify the app for this domain
 	router.StaticFile("/.well-known/assetlinks.json", "static/assetlinks.json")
 
+	router.StaticFile("/favicon.ico", "static/favicon.ico")
 	router.StaticFile("/robots.txt", "static/robots.txt")
 	router.StaticFile("/sitemap.xml", "static/sitemap.xml")
+
+	router.NoRoute(func(c *gin.Context) {
+		renderError(c, http.StatusNotFound,
+			"Page not found",
+			"This page does not exist or has moved.")
+	})
 
 	// Dev-only: preview the recipe/product pages with local example data.
 	if gin.Mode() != gin.ReleaseMode {
