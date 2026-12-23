@@ -126,8 +126,8 @@ func TestIngredientTotalsFromApp(t *testing.T) {
 	// The Nutrition section holds per-100 g values and must not override the totals.
 	r := Recipe{Sections: []Section{
 		{Title: "Ingredients", Ingredients: []Ingredient{
-			{Name: "Egg", Quantity: "4", Unit: "piece", Grams: 200, Nutrients: &Nutrients{Energy: 280}},
-			{Name: "Stock", Quantity: "1", Unit: "serving", Grams: 50, Nutrients: &Nutrients{Energy: 20}},
+			{Name: "Egg", Quantity: "4", Unit: "piece", GramsPerUnit: 50, Nutrients: &Nutrients{Energy: 280}},
+			{Name: "Stock", Quantity: "1", Unit: "serving", GramsPerUnit: 50, Nutrients: &Nutrients{Energy: 20}},
 		}},
 		{Title: "Nutrition", Items: []NutritionItem{{Name: "Egg", Unit: "piece", Nutrients: Nutrients{Energy: 140}}}},
 	}}

@@ -85,10 +85,10 @@ type Ingredient struct {
 	Unit     string `json:"unit"`
 
 	// Missing in recipes shared by older app versions.
-	Grams     float64    `json:"grams"`
-	Nutrients *Nutrients `json:"nutrients"` // for the whole quantity
-	Code      string     `json:"code"`      // barcode or "common-<id>"
-	Thumbnail string     `json:"thumbnail"`
+	GramsPerUnit float64    `json:"grams_per_unit"`
+	Nutrients    *Nutrients `json:"nutrientsTotal"` // for the whole quantity
+	Code         string     `json:"code"`           // barcode or "common-<id>"
+	Thumbnail    string     `json:"thumbnail"`
 }
 
 // ProductPath returns the product page of the ingredient, or "" if it has none.
@@ -145,8 +145,9 @@ type ProductNutrients struct {
 // ─── Ingredient nutrition ────────────────────────────────────────────────────
 
 type IngredientRow struct {
-	Ingredient      // Nutrients is nil when unknown
-	Per100g    bool // Nutrients are per 100 g because the weight is unknown
+	Ingredient         // Nutrients is nil when unknown
+	Grams      float64 // 0 when unknown
+	Per100g    bool    // Nutrients are per 100 g because the weight is unknown
 }
 
 type IngredientSummary struct {
@@ -176,8 +177,12 @@ func (r Recipe) IngredientSummary() IngredientSummary {
 	allGrams, allKnown := true, true
 	for _, ing := range ingredients {
 		row := IngredientRow{Ingredient: ing}
-		if ing.Grams == 0 && (ing.Unit == "grams" || ing.Unit == "g") {
-			row.Grams, _ = strconv.ParseFloat(ing.Quantity, 64)
+		gramsPerUnit := ing.GramsPerUnit
+		if gramsPerUnit == 0 && (ing.Unit == "grams" || ing.Unit == "g") {
+			gramsPerUnit = 1
+		}
+		if quantity, err := strconv.ParseFloat(ing.Quantity, 64); err == nil {
+			row.Grams = quantity * gramsPerUnit
 		}
 		sum.Grams += row.Grams
 		allGrams = allGrams && row.Grams > 0
