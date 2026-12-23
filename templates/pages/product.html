@@ -11,7 +11,11 @@ struct */}}
         {{template "hero-image" (dict "Src" .Image "Alt" .Name)}}
         <div class="recipe-intro">
           <h1>{{.Name}}</h1>
+          {{if .Brand}}<p class="muted">{{.Brand}}</p>{{end}}
           {{template "nutrition-product-table" .}}
+          {{if .SourceURL}}
+          <p class="product-source muted">Data and photo from <a href="{{.SourceURL}}">Open Food Facts</a></p>
+          {{end}}
         </div>
       </div>
     </main>

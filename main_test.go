@@ -1,6 +1,8 @@
 package main
 
 import (
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -86,6 +88,37 @@ func TestProductPageShowsZeroNutrients(t *testing.T) {
 		if !strings.Contains(b.String(), want) {
 			t.Errorf("missing %q", want)
 		}
+	}
+}
+
+func TestFetchOpenFoodFacts(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v3/product/12345678":
+			w.Write([]byte(`{"product":{"product_name":"M&amp;M","product_quantity_unit":"ml","nutriments":{"energy-kcal_100g":44,"fat_100g":0}}}`))
+		case "/api/v3/product/87654321":
+			w.WriteHeader(http.StatusTooManyRequests)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+	defer func(base string) { openFoodFactsBase = base }(openFoodFactsBase)
+	openFoodFactsBase = srv.URL
+
+	p, err := fetchProduct("12345678")
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := p.Nutrients
+	if p.Name != "M&M" || p.Unit != "ml" || *n.Energy != 44 || n.Fats == nil || *n.Fats != 0 || n.Carbs != nil {
+		t.Errorf("unexpected product %+v", p)
+	}
+	if p, err := fetchProduct("00000000"); p != nil || err != nil {
+		t.Errorf("unknown barcode: got %v, %v", p, err)
+	}
+	if _, err := fetchProduct("87654321"); err == nil {
+		t.Error("rate limited: want an error, not a missing product")
 	}
 }
 

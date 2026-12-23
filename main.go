@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"html"
 	"html/template"
 	"log"
 	"math"
@@ -116,9 +117,11 @@ type ShoppingItem struct {
 type Product struct {
 	ID        string           `json:"id"`
 	Name      string           `json:"name"`
+	Brand     string           `json:"-"`
 	Image     string           `json:"image"`
 	Unit      string           `json:"unit"`
 	Nutrients ProductNutrients `json:"nutrients"`
+	SourceURL string           `json:"-"` // Open Food Facts page, which must be credited
 }
 
 // ProductNutrients are per 100 g or ml; nil means unknown.
@@ -308,7 +311,89 @@ func fetchRecipe(id string) (*Recipe, error) {
 	return &rr.ContentJSON.Recipe, nil
 }
 
+// Common product IDs are short numbers; barcodes have 8 to 14 digits.
+var (
+	barcode = regexp.MustCompile(`^\d{8,14}$`)
+)
+
+var openFoodFactsBase = "https://world.openfoodfacts.org"
+
+// fetchOpenFoodFacts looks up a product by barcode.
+// shortcut: no cache, and Open Food Facts limits requests per IP; cache results if this page gets busy
+func fetchOpenFoodFacts(code string) (*Product, error) {
+	url := openFoodFactsBase + "/api/v3/product/" + code +
+		"?fields=product_name,brands,image_front_url,product_quantity_unit,nutriments"
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "Platify/1.0")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusNotFound {
+		return nil, nil
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("Open Food Facts returned status %d", resp.StatusCode)
+	}
+
+	var data struct {
+		Product struct {
+			Name       string         `json:"product_name"`
+			Brands     string         `json:"brands"`
+			Image      string         `json:"image_front_url"`
+			Unit       string         `json:"product_quantity_unit"`
+			Nutriments map[string]any `json:"nutriments"`
+		} `json:"product"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
+		return nil, err
+	}
+
+	p := data.Product
+	nutrient := func(key string) *float64 {
+		if v, ok := p.Nutriments[key].(float64); ok {
+			return &v
+		}
+		return nil
+	}
+	// Values are per 100 ml for liquids, but the unit is often missing.
+	unit := "g or ml"
+	if p.Unit == "g" || p.Unit == "ml" {
+		unit = p.Unit
+	}
+	name := html.UnescapeString(p.Name) // names are stored HTML-escaped
+	if name == "" {
+		name = "Product " + code
+	}
+	return &Product{
+		ID:    code,
+		Name:  name,
+		Brand: html.UnescapeString(p.Brands),
+		Image: p.Image,
+		Unit:  unit,
+		Nutrients: ProductNutrients{
+			Energy:   nutrient("energy-kcal_100g"),
+			Carbs:    nutrient("carbohydrates_100g"),
+			Proteins: nutrient("proteins_100g"),
+			Fats:     nutrient("fat_100g"),
+		},
+		SourceURL: "https://world.openfoodfacts.org/product/" + code,
+	}, nil
+}
+
 func fetchProduct(id string) (*Product, error) {
+	if barcode.MatchString(id) {
+		return fetchOpenFoodFacts(id)
+	}
+
 	url := apiBase() + "/api/v1/commonproduct/" + id
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()

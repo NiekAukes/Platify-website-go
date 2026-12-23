@@ -612,6 +612,16 @@ html[data-theme="light"] .tag-chip.colored {
   font-variant-numeric: tabular-nums;
 }
 
+.product-source {
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.product-source a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* ── Video embed ────────────────────────────────────── */
 .video-container {
   position: relative;
