@@ -1,15 +1,76 @@
-{{/* ingredients – List of recipe ingredients with quantity and unit. Input:
-[]Ingredient */}} {{define "ingredients"}}
-<div class="recipe-section">
-  <h2>Ingredients</h2>
-  {{range .}}
-  <div class="ingredient-item">
-    {{$qty := formatQty .Quantity .Unit}} {{if $qty}}<span
-      class="ingredient-qty"
-      >{{$qty}}</span
-    >{{end}}
-    <span class="ingredient-name">{{.Name}}</span>
+{{/* ingredients – Ingredient cards with nutrition; a portion stepper scales the
+amounts when the recipe has portions. Input: map with keys "Summary"
+(IngredientSummary) and "Portions" (float64) */}}
+{{define "ingredients"}}
+<section class="recipe-section" id="ingredients">
+  <div class="section-head">
+    <h2>Ingredients</h2>
+    {{if gt .Portions 0.0}}
+    <div class="portions" id="portions" data-base="{{.Portions}}">
+      <span>Portions</span>
+      <button type="button" data-step="-1" aria-label="Fewer portions"><i class="ri-subtract-line"></i></button>
+      <output>{{formatFloat .Portions}}</output>
+      <button type="button" data-step="1" aria-label="More portions"><i class="ri-add-line"></i></button>
+    </div>
+    {{end}}
+  </div>
+  {{with .Summary.Total}}
+  <div class="nutrition-total">
+    <p><span class="muted">Energy</span> <span data-qty="{{.Energy}}" data-decimals="0">{{round .Energy 0}}</span> kcal</p>
+    <p>
+      <span class="muted">Carbs</span> <span data-qty="{{.Carbs}}" data-decimals="0">{{round .Carbs 0}}</span>g
+      <span class="muted">• Protein</span> <span data-qty="{{.Proteins}}" data-decimals="0">{{round .Proteins 0}}</span>g
+      <span class="muted">• Fat</span> <span data-qty="{{.Fats}}" data-decimals="0">{{round .Fats 0}}</span>g
+    </p>
   </div>
   {{end}}
-</div>
+  <ul>
+    {{range .Summary.Rows}}
+    <li class="ingredient-item">
+      <span class="ingredient-tile" aria-hidden="true">
+        {{printf "%.1s" .Name}}
+        {{if .Thumbnail}}<img src="{{.Thumbnail}}" alt="" loading="lazy" onerror="this.remove()" />{{end}}
+      </span>
+      <div>
+        <p class="ingredient-name">{{.Name}}</p>
+        <p>
+          <span data-qty="{{.Quantity}}" data-decimals="2">{{roundQty .Quantity}}</span> {{.Unit}}
+          {{if and .Nutrients (not .Per100g)}}| <span data-qty="{{.Nutrients.Energy}}" data-decimals="0">{{round .Nutrients.Energy 0}}</span> kcal{{end}}
+        </p>
+        {{if .Per100g}}
+        <p class="muted">Per 100 g: {{round .Nutrients.Energy 0}} kcal • Carbs {{round .Nutrients.Carbs 1}}g • Protein {{round .Nutrients.Proteins 1}}g • Fat {{round .Nutrients.Fats 1}}g</p>
+        {{else if .Nutrients}}
+        <p>
+          <span class="muted">Carbs</span> <span data-qty="{{.Nutrients.Carbs}}" data-decimals="1">{{round .Nutrients.Carbs 1}}</span>g
+          <span class="muted">• Protein</span> <span data-qty="{{.Nutrients.Proteins}}" data-decimals="1">{{round .Nutrients.Proteins 1}}</span>g
+          <span class="muted">• Fat</span> <span data-qty="{{.Nutrients.Fats}}" data-decimals="1">{{round .Nutrients.Fats 1}}</span>g
+        </p>
+        {{end}}
+      </div>
+    </li>
+    {{end}}
+  </ul>
+</section>
+{{if gt .Portions 0.0}}
+<script>
+  (function () {
+    var box = document.getElementById("portions");
+    var out = box.querySelector("output");
+    var base = Number(box.dataset.base);
+    var selected = base;
+
+    box.addEventListener("click", function (e) {
+      var btn = e.target.closest("button");
+      if (!btn) return;
+      selected = Math.max(1, selected + Number(btn.dataset.step));
+      out.textContent = +selected.toFixed(1);
+      document.querySelectorAll("#ingredients [data-qty]").forEach(function (el) {
+        var qty = parseFloat(el.dataset.qty);
+        // Free-text quantities such as "a pinch" do not scale.
+        if (!isNaN(qty)) el.textContent = +((qty * selected) / base).toFixed(el.dataset.decimals);
+      });
+    });
+  })();
+</script>
+{{end}}
 {{end}}

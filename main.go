@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"html/template"
 	"log"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -55,6 +57,10 @@ type Recipe struct {
 	Boards      []string  `json:"boards"`
 	Tags        []Tag     `json:"tags"`
 	Sections    []Section `json:"sections"`
+	Portions    float64   `json:"portions"`
+	Grams       float64   `json:"grams"`      // weight of the prepared dish
+	ActiveTime  float64   `json:"activeTime"` // minutes
+	TotalTime   float64   `json:"totalTime"`  // minutes
 }
 
 type Tag struct {
@@ -76,6 +82,11 @@ type Ingredient struct {
 	Name     string `json:"name"`
 	Quantity string `json:"quantity"`
 	Unit     string `json:"unit"`
+
+	// Missing in recipes shared by older app versions.
+	Grams     float64    `json:"grams"`
+	Nutrients *Nutrients `json:"nutrients"` // for the whole quantity
+	Thumbnail string     `json:"thumbnail"`
 }
 
 type Direction struct {
@@ -88,7 +99,7 @@ type NutritionItem struct {
 	Thumbnail string    `json:"thumbnail"`
 	Quantity  float64   `json:"quantity"`
 	Unit      string    `json:"unit"`
-	Nutrients Nutrients `json:"nutrients"`
+	Nutrients Nutrients `json:"nutrients"` // per 100 g, not for Quantity
 }
 
 type Nutrients struct {
@@ -110,6 +121,74 @@ type Product struct {
 	Nutrients Nutrients `json:"nutrients"`
 }
 
+// ─── Ingredient nutrition ────────────────────────────────────────────────────
+
+type IngredientRow struct {
+	Ingredient      // Nutrients is nil when unknown
+	Per100g    bool // Nutrients are per 100 g because the weight is unknown
+}
+
+type IngredientSummary struct {
+	Rows  []IngredientRow
+	Grams float64    // 0 unless every ingredient is in grams
+	Total *Nutrients // nil unless every ingredient could be calculated
+}
+
+// IngredientSummary adds up the ingredients. Recipes from older app versions
+// have no totals per ingredient; those are calculated from the per-100 g values
+// in the Nutrition section, which lists the same items in the same order but
+// leaves out items without nutrition data.
+func (r Recipe) IngredientSummary() IngredientSummary {
+	var ingredients []Ingredient
+	var nutrition []NutritionItem
+	for _, s := range r.Sections {
+		switch s.Title {
+		case "Ingredients":
+			ingredients = s.Ingredients
+		case "Nutrition":
+			nutrition = s.Items
+		}
+	}
+
+	var sum IngredientSummary
+	var total Nutrients
+	allGrams, allKnown := true, true
+	for _, ing := range ingredients {
+		row := IngredientRow{Ingredient: ing}
+		if ing.Grams == 0 && (ing.Unit == "grams" || ing.Unit == "g") {
+			row.Grams, _ = strconv.ParseFloat(ing.Quantity, 64)
+		}
+		sum.Grams += row.Grams
+		allGrams = allGrams && row.Grams > 0
+
+		if len(nutrition) > 0 && nutrition[0].Name == ing.Name && nutrition[0].Unit == ing.Unit {
+			n := nutrition[0].Nutrients
+			nutrition = nutrition[1:]
+			if row.Nutrients == nil {
+				row.Per100g = row.Grams == 0
+				if !row.Per100g {
+					f := row.Grams / 100
+					n = Nutrients{n.Energy * f, n.Carbs * f, n.Proteins * f, n.Fats * f}
+				}
+				row.Nutrients = &n
+			}
+		}
+		if n := row.Nutrients; n != nil && !row.Per100g {
+			total = Nutrients{total.Energy + n.Energy, total.Carbs + n.Carbs, total.Proteins + n.Proteins, total.Fats + n.Fats}
+		} else {
+			allKnown = false
+		}
+		sum.Rows = append(sum.Rows, row)
+	}
+	if !allGrams {
+		sum.Grams = 0
+	}
+	if allKnown && len(sum.Rows) > 0 {
+		sum.Total = &total
+	}
+	return sum
+}
+
 // ─── Template helpers ────────────────────────────────────────────────────────
 
 var youtubeLink = regexp.MustCompile(
@@ -124,6 +203,12 @@ func youtubeEmbed(link string) string {
 	return "https://www.youtube-nocookie.com/embed/" + m[1]
 }
 
+// round renders f with at most the given number of decimals.
+func round(f float64, decimals int) string {
+	p := math.Pow10(decimals)
+	return strconv.FormatFloat(math.Round(f*p)/p, 'f', -1, 64)
+}
+
 func templateFuncMap() template.FuncMap {
 	return template.FuncMap{
 		"youtubeEmbed": youtubeEmbed,
@@ -136,18 +221,14 @@ func templateFuncMap() template.FuncMap {
 			}
 			return m
 		},
-		// formatQty joins a quantity and unit into a display string.
-		"formatQty": func(qty, unit string) string {
-			if qty == "" && unit == "" {
-				return ""
-			}
-			if unit == "" {
+		"round": round,
+		// roundQty rounds a numeric quantity to 2 decimals; other text is unchanged.
+		"roundQty": func(qty string) string {
+			f, err := strconv.ParseFloat(qty, 64)
+			if err != nil {
 				return qty
 			}
-			if qty == "" {
-				return unit
-			}
-			return qty + " " + unit
+			return round(f, 2)
 		},
 		// formatFloat renders a float without trailing zeros.
 		"formatFloat": func(f float64) string {

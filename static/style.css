@@ -573,27 +573,60 @@ html[data-theme="light"] .tag-chip.colored {
 }
 
 /* ── Ingredients ────────────────────────────────────── */
+.nutrition-total {
+  margin-bottom: 12px;
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.muted {
+  color: var(--dark-gray);
+}
+
 .ingredient-item {
+  position: relative;
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 15px;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
-.ingredient-item:last-child {
-  border-bottom: none;
+.ingredient-item > div {
+  min-width: 0;
 }
 
-.ingredient-qty {
+.ingredient-tile {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 64px;
+  height: 64px;
+  border-radius: 8px;
+  background: var(--primary-shadow);
+  color: var(--dark-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
   font-weight: 600;
-  white-space: nowrap;
-  min-width: 70px;
+  text-transform: uppercase;
+}
+
+/* Covers the letter, which shows again if the photo fails to load. */
+.ingredient-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .ingredient-name {
-  flex: 1;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 /* ── Nutrition ──────────────────────────────────────── */
@@ -729,6 +762,191 @@ html[data-theme="light"] .tag-chip.colored {
   width: 100%;
   height: 100%;
   border: none;
+}
+
+/* ── Recipe page ────────────────────────────────────── */
+.recipe-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-bottom: 64px;
+}
+
+.recipe-page .detail-hero {
+  max-width: none;
+}
+
+.recipe-page .detail-hero .gradient {
+  display: none;
+}
+
+.recipe-page .placeholder-img {
+  background: color-mix(in srgb, var(--text) 6%, var(--background));
+}
+
+.recipe-intro,
+.recipe-columns {
+  padding: 0 24px;
+}
+
+.recipe-intro {
+  padding-top: 24px;
+}
+
+.recipe-intro h1 {
+  font-size: clamp(2rem, 4.5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin-bottom: 16px;
+}
+
+.recipe-intro .description {
+  margin-top: 20px;
+  max-width: 60ch;
+  font-size: 16px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.cooking-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin-top: 24px;
+}
+
+.cooking-info dt {
+  font-size: 14px;
+  color: var(--dark-gray);
+}
+
+.cooking-info dd {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.recipe-page .recipe-section {
+  margin-top: 48px;
+}
+
+.recipe-page .recipe-section h2 {
+  font-size: 24px;
+  margin-bottom: 16px;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.recipe-page .section-head h2 {
+  margin-bottom: 0;
+}
+
+.portions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--dark-gray);
+}
+
+.portions output {
+  min-width: 24px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.portions button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: var(--primary-shadow);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.portions button:hover {
+  background: var(--border);
+}
+
+.portions button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.recipe-page ul {
+  list-style: none;
+}
+
+.recipe-page .direction-step {
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.recipe-page .step-number {
+  flex-basis: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+
+.recipe-page .step-heading {
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 7px;
+}
+
+.recipe-page .step-text {
+  max-width: 65ch;
+  font-size: 16px;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+/* Steps without a heading: line the text up with the number. */
+.recipe-page .step-text:first-child {
+  margin-top: 7px;
+}
+
+@media (min-width: 860px) {
+  .recipe-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 24px;
+    padding: 40px 0 0 24px;
+  }
+
+  .recipe-page .detail-hero :is(img, .placeholder-img) {
+    border-radius: var(--card-radius);
+  }
+
+  /* Nothing beside the ingredients: spread them over the full width. */
+  .recipe-columns:not(:has(.recipe-main .recipe-section)) ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+
+  .recipe-columns:has(.recipe-aside .recipe-section):has(.recipe-main .recipe-section) {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    align-items: start;
+    gap: 56px;
+  }
 }
 
 /* ── Branding footer ────────────────────────────────── */

@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestYoutubeEmbed(t *testing.T) {
 	const want = "https://www.youtube-nocookie.com/embed/bb1GohjaYPk"
@@ -19,5 +22,70 @@ func TestYoutubeEmbed(t *testing.T) {
 		if got := youtubeEmbed(link); got != want {
 			t.Errorf("youtubeEmbed(%q) = %q, want %q", link, got, want)
 		}
+	}
+}
+
+func TestRecipePage(t *testing.T) {
+	render := func(r Recipe) string {
+		var b strings.Builder
+		if err := loadTemplates().ExecuteTemplate(&b, "recipe", r); err != nil {
+			t.Fatal(err)
+		}
+		return b.String()
+	}
+	sections := []Section{{Title: "Ingredients", Ingredients: []Ingredient{
+		{Name: "Flour", Quantity: "0.30000000000000004", Unit: "kg"},
+		{Name: "Salt", Quantity: "a pinch"},
+	}}}
+
+	full := render(Recipe{Name: "Bread", Portions: 4, TotalTime: 90, Sections: sections})
+	for _, want := range []string{`data-base="4"`, "90 min", ">0.3</span> kg", "placeholder-img", ">a pinch</span>"} {
+		if !strings.Contains(full, want) {
+			t.Errorf("full recipe: missing %q", want)
+		}
+	}
+
+	bare := render(Recipe{Name: "Bread", Sections: sections})
+	for _, unwanted := range []string{`id="portions"`, "cooking-info", "nutrition-total"} {
+		if strings.Contains(bare, unwanted) {
+			t.Errorf("bare recipe: unexpected %q", unwanted)
+		}
+	}
+}
+
+func TestIngredientSummary(t *testing.T) {
+	oil := NutritionItem{Name: "Oil", Unit: "grams", Nutrients: Nutrients{Energy: 828, Fats: 92}}
+	egg := NutritionItem{Name: "Egg", Unit: "piece", Nutrients: Nutrients{Energy: 140}}
+	recipe := func(ings []Ingredient, items ...NutritionItem) Recipe {
+		return Recipe{Sections: []Section{{Title: "Ingredients", Ingredients: ings}, {Title: "Nutrition", Items: items}}}
+	}
+
+	got := recipe([]Ingredient{{Name: "Oil", Quantity: "200", Unit: "grams"}}, oil).IngredientSummary()
+	if got.Grams != 200 || got.Total == nil || got.Total.Energy != 1656 || got.Total.Fats != 184 {
+		t.Errorf("grams only: got %+v, total %+v", got, got.Total)
+	}
+
+	// An item without nutrition and one without a known weight: no totals.
+	got = recipe([]Ingredient{{Name: "Sauce", Quantity: "1", Unit: "serving"}, {Name: "Egg", Quantity: "4", Unit: "piece"}, {Name: "Oil", Quantity: "200", Unit: "grams"}}, egg, oil).IngredientSummary()
+	if got.Grams != 0 || got.Total != nil {
+		t.Errorf("mixed: unexpected totals %+v", got)
+	}
+	if got.Rows[0].Nutrients != nil || !got.Rows[1].Per100g || got.Rows[1].Nutrients.Energy != 140 || got.Rows[2].Nutrients.Energy != 1656 {
+		t.Errorf("mixed: wrong rows %+v", got.Rows)
+	}
+}
+
+func TestIngredientTotalsFromApp(t *testing.T) {
+	// The Nutrition section holds per-100 g values and must not override the totals.
+	r := Recipe{Sections: []Section{
+		{Title: "Ingredients", Ingredients: []Ingredient{
+			{Name: "Egg", Quantity: "4", Unit: "piece", Grams: 200, Nutrients: &Nutrients{Energy: 280}},
+			{Name: "Stock", Quantity: "1", Unit: "serving", Grams: 50, Nutrients: &Nutrients{Energy: 20}},
+		}},
+		{Title: "Nutrition", Items: []NutritionItem{{Name: "Egg", Unit: "piece", Nutrients: Nutrients{Energy: 140}}}},
+	}}
+	got := r.IngredientSummary()
+	if got.Grams != 250 || got.Total == nil || got.Total.Energy != 300 || got.Rows[0].Per100g {
+		t.Errorf("got %+v, total %+v", got, got.Total)
 	}
 }

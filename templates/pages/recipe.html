@@ -1,28 +1,44 @@
-{{/* recipe – Shared recipe detail page. Input: Recipe struct */}} {{define
-"recipe"}}
+{{/* recipe – Shared recipe detail page. Input: Recipe struct */}}
+{{define "recipe"}}
 <!doctype html>
 <html lang="en">
   {{template "head" (printf "%s – Platify" .Name)}}
   <body>
     {{template "theme-toggle" ""}}
-    <div class="detail-page">
-      {{template "hero-image" (dict "Src" .Image "Alt" .Name)}}
+    <main class="recipe-page">
+      <header class="recipe-top">
+        {{template "hero-image" (dict "Src" .Image "Alt" .Name)}}
+        <div class="recipe-intro">
+          <h1>{{.Name}}</h1>
+          {{template "tag-list" (dict "Boards" .Boards "Tags" .Tags)}}
+          {{if .Description}}
+          <p class="description">{{.Description}}</p>
+          {{end}}
+          {{template "cooking-info" .}}
+        </div>
+      </header>
 
-      <div class="detail-body">
-        <h1>{{.Name}}</h1>
-
-        {{template "tag-list" (dict "Boards" .Boards "Tags" .Tags)}} {{if
-        .Description}}
-        <p class="description">{{.Description}}</p>
-        {{end}} {{range .Sections}} {{if and (eq .Title "Ingredients")
-        .Ingredients}} {{template "ingredients" .Ingredients}} {{else if and (eq
-        .Title "Nutrition") .Items}} {{template "nutrition-items-table" .Items}}
-        {{else if and (eq .Title "Directions") .Directions}} {{template
-        "directions" .Directions}} {{else if .VideoLink}} {{template
-        "video-embed" .}} {{else if .List}} {{template "shopping-list" .}}
-        {{end}} {{end}}
+      <div class="recipe-columns">
+        <div class="recipe-aside">
+          {{range .Sections}}
+          {{if and (eq .Title "Ingredients") .Ingredients}}
+          {{template "ingredients" (dict "Summary" $.IngredientSummary "Portions" $.Portions)}}
+          {{else if .List}}
+          {{template "shopping-list" .}}
+          {{end}}
+          {{end}}
+        </div>
+        <div class="recipe-main">
+          {{range .Sections}}
+          {{if and (eq .Title "Directions") .Directions}}
+          {{template "directions" .Directions}}
+          {{else if .VideoLink}}
+          {{template "video-embed" .}}
+          {{end}}
+          {{end}}
+        </div>
       </div>
-    </div>
+    </main>
 
     {{template "platify-badge" "Shared from Platify"}}
   </body>

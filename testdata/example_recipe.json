@@ -9,21 +9,25 @@
       "id": "_example",
       "name": "Spaghetti Carbonara",
       "description": "A classic Roman pasta dish with eggs, cheese, pancetta, and pepper.",
-      "image": "https://upload.wikimedia.org/wikipedia/commons/3/33/Fresh_made_pasta_shutterstock_3.jpg",
+      "image": "https://upload.wikimedia.org/wikipedia/commons/3/33/Espaguetis_carbonara.jpg",
+      "portions": 4,
+      "grams": 1100,
+      "activeTime": 15,
+      "totalTime": 25,
       "boards": ["Italian", "Pasta"],
       "tags": [
-        { "name": "Quick", "lightColor": "#c3a800", "darkColor": "#856404" },
-        { "name": "Classic", "lightColor": "#3a8fa0", "darkColor": "#0C5460" }
+        { "name": "Quick", "lightColor": "#DAA520", "darkColor": "#FDBA74" },
+        { "name": "Classic", "lightColor": "#0D9488", "darkColor": "#5EEAD4" }
       ],
       "sections": [
         {
           "title": "Ingredients",
           "ingredients": [
-            { "name": "Spaghetti", "quantity": "400", "unit": "g" },
-            { "name": "Pancetta", "quantity": "150", "unit": "g" },
-            { "name": "Eggs", "quantity": "4", "unit": "" },
-            { "name": "Pecorino Romano", "quantity": "100", "unit": "g" },
-            { "name": "Black Pepper", "quantity": "1", "unit": "tsp" }
+            { "name": "Spaghetti", "quantity": "400", "unit": "grams" },
+            { "name": "Pancetta", "quantity": "150", "unit": "grams" },
+            { "name": "Eggs", "quantity": "200", "unit": "grams" },
+            { "name": "Pecorino Romano", "quantity": "100", "unit": "grams" },
+            { "name": "Black Pepper", "quantity": "2", "unit": "grams", "thumbnail": "https://platify.eu/api/p64/pepper.jpg" }
           ]
         },
         {
@@ -53,45 +57,56 @@
             {
               "name": "Spaghetti",
               "quantity": 400,
-              "unit": "g",
+              "unit": "grams",
               "nutrients": {
-                "energy": 1480,
-                "carbs": 290,
-                "proteins": 52,
-                "fats": 6
+                "energy": 370,
+                "carbs": 72.5,
+                "proteins": 13,
+                "fats": 1.5
               }
             },
             {
               "name": "Pancetta",
               "quantity": 150,
-              "unit": "g",
+              "unit": "grams",
               "nutrients": {
-                "energy": 540,
+                "energy": 360,
                 "carbs": 0,
-                "proteins": 24,
-                "fats": 48
+                "proteins": 16,
+                "fats": 32
               }
             },
             {
               "name": "Eggs",
-              "quantity": 4,
-              "unit": "pcs",
+              "quantity": 200,
+              "unit": "grams",
               "nutrients": {
-                "energy": 280,
-                "carbs": 1.2,
-                "proteins": 24,
-                "fats": 20
+                "energy": 140,
+                "carbs": 0.6,
+                "proteins": 12,
+                "fats": 10
               }
             },
             {
               "name": "Pecorino Romano",
               "quantity": 100,
-              "unit": "g",
+              "unit": "grams",
               "nutrients": {
                 "energy": 387,
                 "carbs": 0,
                 "proteins": 25.5,
                 "fats": 32
+              }
+            },
+            {
+              "name": "Black Pepper",
+              "quantity": 2,
+              "unit": "grams",
+              "nutrients": {
+                "energy": 251,
+                "carbs": 38.7,
+                "proteins": 10.4,
+                "fats": 3.3
               }
             }
           ]

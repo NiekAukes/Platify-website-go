@@ -1,0 +1,32 @@
+{{/* cooking-info – Active time, total time and prepared weight. Input: Recipe */}}
+{{define "cooking-info"}}
+{{$ingredientGrams := .IngredientSummary.Grams}}
+{{if or .ActiveTime .TotalTime .Grams $ingredientGrams}}
+<dl class="cooking-info">
+  {{if .ActiveTime}}
+  <div>
+    <dt><i class="ri-knife-line" aria-hidden="true"></i> Active</dt>
+    <dd>{{formatFloat .ActiveTime}} min</dd>
+  </div>
+  {{end}}
+  {{if .TotalTime}}
+  <div>
+    <dt><i class="ri-time-line" aria-hidden="true"></i> Total</dt>
+    <dd>{{formatFloat .TotalTime}} min</dd>
+  </div>
+  {{end}}
+  {{if $ingredientGrams}}
+  <div>
+    <dt><i class="ri-scales-3-line" aria-hidden="true"></i> Ingredients</dt>
+    <dd>{{round $ingredientGrams 0}} g</dd>
+  </div>
+  {{end}}
+  {{if .Grams}}
+  <div>
+    <dt><i class="ri-restaurant-line" aria-hidden="true"></i> Prepared</dt>
+    <dd>{{formatFloat .Grams}} g</dd>
+  </div>
+  {{end}}
+</dl>
+{{end}}
+{{end}}
