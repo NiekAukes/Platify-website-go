@@ -1,11 +1,26 @@
 {{/* head – HTML
 <head>
-  with meta tags and stylesheet. Input: string (full page title) */}} {{define
+  with meta tags and stylesheet. Input: map with "Title" (full page title) and
+  optionally "Description", "Path" (canonical path, only for pages that search
+  engines may index) and "Image" (absolute URL for share previews) */}} {{define
   "head"}}
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{.}}</title>
+    <title>{{.Title}}</title>
+    {{if .Description}}
+    <meta name="description" content="{{.Description}}" />
+    <meta property="og:description" content="{{.Description}}" />
+    {{end}}
+    {{if .Path}}
+    <link rel="canonical" href="https://platify.eu{{.Path}}" />
+    <meta property="og:url" content="https://platify.eu{{.Path}}" />
+    {{end}}
+    <meta property="og:title" content="{{.Title}}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Platify" />
+    <meta property="og:image" content="{{or .Image "https://platify.eu/static/icons/platify_share.png"}}" />
+    <link rel="icon" href="/static/icons/platify1.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

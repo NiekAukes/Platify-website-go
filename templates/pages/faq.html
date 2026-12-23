@@ -1,7 +1,10 @@
 {{/* faq – Frequently Asked Questions page. Input: none */}} {{define "faq"}}
 <!doctype html>
 <html lang="en">
-  {{template "head" "FAQ – Platify"}}
+  {{template "head" (dict
+    "Title" "FAQ – Platify"
+    "Description" "Answers about Platify, the free calorie counter and recipe app: pricing, barcode scanning, sharing recipes, backups and privacy."
+    "Path" "/faq")}}
   <body>
     {{template "header"}}
 

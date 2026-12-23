@@ -2,11 +2,28 @@
 Input: none */}} {{define "home"}}
 <!doctype html>
 <html lang="en">
-  {{template "head" "Platify – Track Calories. Build Recipes."}}
+  {{template "head" (dict
+    "Title" "Platify – Free Calorie Counter & Recipe App for Android"
+    "Description" "Count calories, scan barcodes, track carbs, protein and fat, and build recipes to share. Platify is a free Android app that keeps your food diary on your phone."
+    "Path" "/")}}
   <body>
     {{template "header"}} {{template "home-hero"}} {{template "home-features"}}
     {{template "home-how-it-works"}} {{template "home-cta"}} {{template
     "footer"}}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": "Platify",
+        "description": "Free calorie counter and recipe app for Android.",
+        "url": "https://platify.eu/",
+        "image": "https://platify.eu/static/icons/platify_share.png",
+        "installUrl": "https://play.google.com/store/apps/details?id=com.platify.app.release",
+        "operatingSystem": "Android",
+        "applicationCategory": "HealthApplication",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+      }
+    </script>
   </body>
 </html>
 {{end}}

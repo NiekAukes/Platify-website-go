@@ -3,7 +3,10 @@ struct */}}
 {{define "product"}}
 <!doctype html>
 <html lang="en">
-  {{template "head" (printf "%s – Platify" .Name)}}
+  {{template "head" (dict
+    "Title" (printf "%s – Platify" .Name)
+    "Description" (printf "Calories, carbs, protein and fat in %s." .Name)
+    "Image" .Image)}}
   <body>
     {{template "theme-toggle" ""}}
     <main class="recipe-page">

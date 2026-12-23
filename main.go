@@ -549,19 +549,25 @@ func renderError(c *gin.Context, status int, title, message string) {
 
 // ─── Main ────────────────────────────────────────────────────────────────────
 
-func main() {
+// noindex keeps a page out of search results. Do not also block these pages in
+// robots.txt: crawlers must load a page to see this header.
+func noindex(c *gin.Context) {
+	c.Header("X-Robots-Tag", "noindex")
+}
+
+func newRouter() *gin.Engine {
 	router := gin.Default()
 	router.SetHTMLTemplate(loadTemplates())
 	router.Static("/static", "./static")
 
 	// Gin does not answer HEAD for GET routes; link checkers and uptime monitors use it.
-	get := func(path string, handler gin.HandlerFunc) {
-		router.Match([]string{http.MethodGet, http.MethodHead}, path, handler)
+	get := func(path string, handlers ...gin.HandlerFunc) {
+		router.Match([]string{http.MethodGet, http.MethodHead}, path, handlers...)
 	}
 
 	get("/", handleHome)
-	get("/recipes/:id", handleRecipe)
-	get("/products/:id", handleProduct)
+	get("/recipes/:id", noindex, handleRecipe)
+	get("/products/:id", noindex, handleProduct)
 	get("/privacy-policy", handlePrivacyPolicy)
 	get("/faq", handleFAQ)
 	get("/contact", handleContact)
@@ -576,6 +582,9 @@ func main() {
 	// Digital Asset Links: lets Android verify the app for this domain
 	router.StaticFile("/.well-known/assetlinks.json", "static/assetlinks.json")
 
+	router.StaticFile("/robots.txt", "static/robots.txt")
+	router.StaticFile("/sitemap.xml", "static/sitemap.xml")
+
 	// Dev-only: preview the recipe/product pages with local example data.
 	if gin.Mode() != gin.ReleaseMode {
 		router.GET("/recipes/_example", handleExampleRecipe)
@@ -584,6 +593,11 @@ func main() {
 		log.Printf("Dev route registered: GET /products/_example")
 	}
 
+	return router
+}
+
+func main() {
+	router := newRouter()
 	addr := listenAddr()
 	log.Printf("Platify website listening on %s", addr)
 	if err := router.Run(addr); err != nil {

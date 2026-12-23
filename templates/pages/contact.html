@@ -2,7 +2,10 @@
 {{define "contact"}}
 <!doctype html>
 <html lang="en">
-  {{template "head" "Contact – Platify"}}
+  {{template "head" (dict
+    "Title" "Contact – Platify"
+    "Description" "Questions or feedback about the Platify app? Contact us by email or join our Discord community."
+    "Path" "/contact")}}
   <body>
     {{template "header"}}
 

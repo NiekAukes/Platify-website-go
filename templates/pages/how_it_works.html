@@ -2,7 +2,10 @@
 {{define "how-it-works"}}
 <!doctype html>
 <html lang="en">
-  {{template "head" "How It Works – Platify"}}
+  {{template "head" (dict
+    "Title" "How It Works – Platify"
+    "Description" "See how Platify works: download the free Android app, add your recipes, log what you eat and share recipes with a simple link."
+    "Path" "/how-it-works")}}
   <body>
     {{template "header"}}
 

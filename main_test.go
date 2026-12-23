@@ -151,3 +151,59 @@ func TestProductPath(t *testing.T) {
 		}
 	}
 }
+
+func TestSearchIndexing(t *testing.T) {
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/api/v1/recipes/1":
+			w.Write([]byte(`{"content_json":{"recipe":{"name":"Bread","image":"https://example.com/a.jpg?x=1&y=2"}}}`))
+		case "/api/v1/commonproduct/1":
+			w.Write([]byte(`{"name":"Potato","image":"p400/potato.jpg"}`))
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer api.Close()
+	t.Setenv("API_BASE_URL", api.URL)
+	router := newRouter()
+	get := func(path string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		return w
+	}
+
+	for path, want := range map[string]struct {
+		status int
+		body   string
+	}{
+		"/recipes/1":  {200, `og:image" content="https://example.com/a.jpg?x=1&amp;y=2"`},
+		"/products/1": {200, `og:image" content="https://platify.eu/api/p400/potato.jpg"`},
+		"/recipes/2":  {404, "<h1>Recipe not found</h1>"},
+		"/products/2": {404, "<h1>Product not found</h1>"},
+	} {
+		w := get(path)
+		if w.Code != want.status || w.Header().Get("X-Robots-Tag") != "noindex" {
+			t.Errorf("%s: status %d, X-Robots-Tag %q", path, w.Code, w.Header().Get("X-Robots-Tag"))
+		}
+		if body := w.Body.String(); !strings.Contains(body, want.body) || strings.Contains(body, "canonical") {
+			t.Errorf("%s: missing %q or has a canonical link", path, want.body)
+		}
+	}
+
+	sitemap := get("/sitemap.xml").Body.String()
+	for _, path := range []string{"/", "/how-it-works", "/faq", "/contact", "/privacy-policy"} {
+		w := get(path)
+		if w.Code != 200 || w.Header().Get("X-Robots-Tag") != "" {
+			t.Errorf("%s: status %d, X-Robots-Tag %q", path, w.Code, w.Header().Get("X-Robots-Tag"))
+		}
+		if !strings.Contains(w.Body.String(), `rel="canonical" href="https://platify.eu`+path+`"`) {
+			t.Errorf("%s: missing canonical link", path)
+		}
+		if !strings.Contains(sitemap, "<loc>https://platify.eu"+path+"</loc>") {
+			t.Errorf("%s: missing from sitemap", path)
+		}
+	}
+	if w := get("/robots.txt"); w.Code != 200 || !strings.Contains(w.Body.String(), "Sitemap:") {
+		t.Errorf("robots.txt: status %d", w.Code)
+	}
+}

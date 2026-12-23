@@ -2,13 +2,13 @@
 "Title" and "Message" */}} {{define "error"}}
 <!doctype html>
 <html lang="en">
-  {{template "head" (printf "%s – Platify" .Title)}}
+  {{template "head" (dict "Title" (printf "%s – Platify" .Title))}}
   <body>
     {{template "header"}}
 
     <div class="container">
       <div class="error-state">
-        <h2>{{.Title}}</h2>
+        <h1>{{.Title}}</h1>
         <p>{{.Message}}</p>
         <a
           href="/"
