@@ -1123,6 +1123,21 @@ details[open] > .faq-answer {
   text-underline-offset: 2px;
 }
 
+.prose h2 {
+  margin-top: 28px;
+}
+
+.prose p + p {
+  margin-top: 12px;
+}
+
+.prose ul {
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--dark-gray);
+}
+
 .hiw-extras {
   margin-top: 24px;
   margin-bottom: 48px;

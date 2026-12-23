@@ -201,7 +201,7 @@ func TestSearchIndexing(t *testing.T) {
 	}
 
 	sitemap := get("/sitemap.xml").Body.String()
-	for _, path := range []string{"/", "/how-it-works", "/faq", "/contact", "/privacy-policy"} {
+	for _, path := range []string{"/", "/how-it-works", "/faq", "/contact", "/privacy-policy", "/delete-account"} {
 		w := get(path)
 		if w.Code != 200 || w.Header().Get("X-Robots-Tag") != "" {
 			t.Errorf("%s: status %d, X-Robots-Tag %q", path, w.Code, w.Header().Get("X-Robots-Tag"))

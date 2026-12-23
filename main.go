@@ -582,6 +582,10 @@ func handleContact(c *gin.Context) {
 	c.HTML(http.StatusOK, "contact", nil)
 }
 
+func handleDeleteAccount(c *gin.Context) {
+	c.HTML(http.StatusOK, "delete-account", nil)
+}
+
 func handleHowItWorks(c *gin.Context) {
 	c.HTML(http.StatusOK, "how-it-works", nil)
 }
@@ -618,6 +622,7 @@ func newRouter() *gin.Engine {
 	get("/faq", handleFAQ)
 	get("/contact", handleContact)
 	get("/how-it-works", handleHowItWorks)
+	get("/delete-account", handleDeleteAccount)
 
 	// file serving for app-ads.txt (for ad monetization compliance)
 	get("/app-ads.txt", func(c *gin.Context) {

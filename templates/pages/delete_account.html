@@ -1,0 +1,96 @@
+{{/* delete-account – How to delete an account, or only some data
+(#delete-data); both URLs are registered in
+Play Console. Input: none */}}
+{{define "delete-account"}}
+<!doctype html>
+<html lang="en">
+  {{template "head" (dict
+    "Title" "Delete Your Account or Data – Platify"
+    "Description" "How to delete your Platify account, or only your shared recipes and other data, and what is removed or kept."
+    "Path" "/delete-account")}}
+  <body>
+    {{template "header"}}
+
+    <section class="info-hero">
+      <h1>Delete Your Platify Account or Data</h1>
+      <p>Delete everything, or keep your account and delete only some data.</p>
+    </section>
+
+    <div class="info-container">
+      <div class="hiw-content prose">
+        <h2>Delete your account in the app</h2>
+        <p>
+          Log in, open <strong>Settings</strong> and choose to delete your
+          account. You may have to log in again to confirm. Your account is
+          deleted immediately.
+        </p>
+
+        <h2>Delete your account by email</h2>
+        <p>
+          No longer have the app? Email
+          <a href="mailto:support@platify.eu?subject=Delete%20my%20Platify%20account"
+            >support@platify.eu</a
+          >
+          from the email address of your Platify account and ask us to delete
+          it. We may ask you to confirm that the account is yours. We delete it
+          within 30 days of your request.
+        </p>
+        <p>Deletion is permanent and cannot be undone.</p>
+
+        <h2>What we delete with your account</h2>
+        <ul>
+          <li>Your account, including your email address and password</li>
+          <li>
+            All recipes stored with your account, including their photos. Links
+            you shared stop working.
+          </li>
+        </ul>
+
+        <h2>What we may keep</h2>
+        <p>
+          If you have Platify Premium, we keep your purchase record (an account
+          ID and purchase history, without your email address) until Premium
+          ends, so that you can restore it on a new account. Otherwise we delete
+          this record too.
+        </p>
+
+        <h2>Premium and Google Play</h2>
+        <p>
+          Deleting your account does not cancel a subscription or refund a
+          purchase. Manage these in
+          <a href="https://play.google.com/store/account/subscriptions"
+            >Google Play</a
+          >.
+        </p>
+
+        <h2 id="delete-data">Delete data but keep your account</h2>
+        <p>
+          You can ask us to delete some or all of the recipes stored with your
+          account, including their photos. Email
+          <a href="mailto:support@platify.eu?subject=Delete%20my%20Platify%20data"
+            >support@platify.eu</a
+          >
+          from the email address of your account and tell us which recipes to
+          delete: send their links or names, or write "all recipes". We delete
+          them within 30 days of your request. Links you shared stop working,
+          and your account and Premium stay active.
+        </p>
+
+        <h2>Delete data on your phone</h2>
+        <p>
+          Your food diary, goals and recipes on your phone are not part of your
+          account, so we cannot delete them for you. To remove them all, clear
+          the app's storage in your Android settings. Export your data first if
+          you want to keep it.
+        </p>
+
+        <p>
+          Read more in our <a href="/privacy-policy">Privacy Policy</a>.
+        </p>
+      </div>
+    </div>
+
+    {{template "footer"}}
+  </body>
+</html>
+{{end}}
