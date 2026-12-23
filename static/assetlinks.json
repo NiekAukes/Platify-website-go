@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.platify.app.release",
+      "sha256_cert_fingerprints": [
+        "07:3F:61:BD:DE:93:54:59:50:79:32:C6:1E:BD:BB:FF:F2:14:53:B6:98:8B:9B:37:1E:5F:A6:EB:C6:6F:BC:64"
+      ]
+    }
+  }
+]

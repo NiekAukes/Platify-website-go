@@ -358,6 +358,9 @@ func main() {
 		c.Header("Content-Type", "text/plain")
 	})
 
+	// Digital Asset Links: lets Android verify the app for this domain
+	router.StaticFile("/.well-known/assetlinks.json", "static/assetlinks.json")
+
 	// Dev-only: preview the recipe/product pages with local example data.
 	if gin.Mode() != gin.ReleaseMode {
 		router.GET("/recipes/_example", handleExampleRecipe)
