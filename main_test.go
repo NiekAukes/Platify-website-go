@@ -136,3 +136,18 @@ func TestIngredientTotalsFromApp(t *testing.T) {
 		t.Errorf("got %+v, total %+v", got, got.Total)
 	}
 }
+
+func TestProductPath(t *testing.T) {
+	for code, want := range map[string]string{
+		"3017620422003": "/products/3017620422003",
+		"common-12":     "/products/12",
+		"12":            "",
+		"custom-abc":    "",
+		"common-../x":   "",
+		"":              "",
+	} {
+		if got := (Ingredient{Code: code}).ProductPath(); got != want {
+			t.Errorf("ProductPath(%q) = %q, want %q", code, got, want)
+		}
+	}
+}

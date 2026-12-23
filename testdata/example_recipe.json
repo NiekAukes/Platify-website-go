@@ -27,7 +27,7 @@
             { "name": "Pancetta", "quantity": "150", "unit": "grams" },
             { "name": "Eggs", "quantity": "200", "unit": "grams" },
             { "name": "Pecorino Romano", "quantity": "100", "unit": "grams" },
-            { "name": "Black Pepper", "quantity": "2", "unit": "grams", "thumbnail": "https://platify.eu/api/p64/pepper.jpg" }
+            { "name": "Black Pepper", "quantity": "2", "unit": "grams", "code": "common-206", "thumbnail": "https://platify.eu/api/p64/pepper.jpg" }
           ]
         },
         {

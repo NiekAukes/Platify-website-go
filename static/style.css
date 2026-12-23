@@ -577,6 +577,18 @@ html[data-theme="light"] .tag-chip.colored {
   object-fit: cover;
 }
 
+/* Make the whole card clickable, not just the name. */
+.ingredient-name a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.ingredient-name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .ingredient-name {
   font-size: 17px;
   font-weight: 500;

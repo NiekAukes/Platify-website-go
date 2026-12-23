@@ -25,14 +25,14 @@ amounts when the recipe has portions. Input: map with keys "Summary"
   </div>
   {{end}}
   <ul>
-    {{range .Summary.Rows}}
+    {{range $row := .Summary.Rows}}
     <li class="ingredient-item">
       <span class="ingredient-tile" aria-hidden="true">
         {{printf "%.1s" .Name}}
         {{if .Thumbnail}}<img src="{{.Thumbnail}}" alt="" loading="lazy" onerror="this.remove()" />{{end}}
       </span>
       <div>
-        <p class="ingredient-name">{{.Name}}</p>
+        <p class="ingredient-name">{{with .ProductPath}}<a href="{{.}}">{{$row.Name}}</a>{{else}}{{.Name}}{{end}}</p>
         <p>
           <span data-qty="{{.Quantity}}" data-decimals="2">{{roundQty .Quantity}}</span> {{.Unit}}
           {{if and .Nutrients (not .Per100g)}}| <span data-qty="{{.Nutrients.Energy}}" data-decimals="0">{{round .Nutrients.Energy 0}}</span> kcal{{end}}

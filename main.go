@@ -87,7 +87,17 @@ type Ingredient struct {
 	// Missing in recipes shared by older app versions.
 	Grams     float64    `json:"grams"`
 	Nutrients *Nutrients `json:"nutrients"` // for the whole quantity
+	Code      string     `json:"code"`      // barcode or "common-<id>"
 	Thumbnail string     `json:"thumbnail"`
+}
+
+// ProductPath returns the product page of the ingredient, or "" if it has none.
+func (i Ingredient) ProductPath() string {
+	id := strings.TrimPrefix(i.Code, "common-")
+	if commonID.MatchString(id) && id != i.Code || barcode.MatchString(i.Code) {
+		return "/products/" + id
+	}
+	return ""
 }
 
 type Direction struct {
@@ -313,7 +323,8 @@ func fetchRecipe(id string) (*Recipe, error) {
 
 // Common product IDs are short numbers; barcodes have 8 to 14 digits.
 var (
-	barcode = regexp.MustCompile(`^\d{8,14}$`)
+	barcode  = regexp.MustCompile(`^\d{8,14}$`)
+	commonID = regexp.MustCompile(`^\d{1,7}$`)
 )
 
 var openFoodFactsBase = "https://world.openfoodfacts.org"
