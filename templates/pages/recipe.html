@@ -4,8 +4,10 @@
 <html lang="en">
   {{template "head" (dict
     "Title" (printf "%s – Platify" .Name)
-    "Description" (or .Description "A recipe shared from Platify, the free calorie counter and recipe app.")
-    "Image" .Image)}}
+    "ShareTitle" .Name
+    "Description" .ShareDescription
+    "Image" .Image
+    "LargeImage" .Image)}}
   <body>
     {{template "theme-toggle" ""}}
     <main class="recipe-page">

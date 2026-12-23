@@ -215,6 +215,47 @@ func (r Recipe) IngredientSummary() IngredientSummary {
 	return sum
 }
 
+// ShareDescription is the text under the title in link previews: the key facts
+// first, because chat apps cut it short, then the description or the ingredients.
+func (r Recipe) ShareDescription() string {
+	sum := r.IngredientSummary()
+	var facts []string
+	if r.TotalTime > 0 {
+		facts = append(facts, round(r.TotalTime, 1)+" min")
+	}
+	if r.Portions > 0 {
+		if sum.Total != nil {
+			facts = append(facts, round(sum.Total.Energy/r.Portions, 0)+" kcal per portion")
+		}
+		if r.Portions == 1 {
+			facts = append(facts, "1 portion")
+		} else {
+			facts = append(facts, round(r.Portions, 1)+" portions")
+		}
+	}
+
+	text := strings.TrimSpace(r.Description)
+	if text == "" && len(sum.Rows) > 0 {
+		names := make([]string, len(sum.Rows))
+		for i, row := range sum.Rows {
+			names[i] = row.Name
+		}
+		text = "With " + strings.Join(names, ", ")
+	}
+
+	var parts []string
+	if len(facts) > 0 {
+		parts = append(parts, strings.Join(facts, " · "))
+	}
+	if text != "" {
+		parts = append(parts, text)
+	}
+	if len(parts) == 0 {
+		return "A recipe shared from Platify, the free calorie counter and recipe app."
+	}
+	return strings.Join(parts, " | ")
+}
+
 // ─── Template helpers ────────────────────────────────────────────────────────
 
 var youtubeLink = regexp.MustCompile(

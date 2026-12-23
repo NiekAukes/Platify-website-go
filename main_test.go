@@ -196,6 +196,10 @@ func TestSearchIndexing(t *testing.T) {
 		}
 	}
 
+	if body := get("/recipes/1").Body.String(); !strings.Contains(body, `og:title" content="Bread"`) || !strings.Contains(body, "summary_large_image") {
+		t.Error("recipe preview: want the plain recipe name and a large image")
+	}
+
 	sitemap := get("/sitemap.xml").Body.String()
 	for _, path := range []string{"/", "/how-it-works", "/faq", "/contact", "/privacy-policy"} {
 		w := get(path)
@@ -239,6 +243,26 @@ func TestIconsAreInFontsCSS(t *testing.T) {
 			if !strings.Contains(string(css), "."+icon+"::before") {
 				t.Errorf("%s: %s is missing from fonts.css", file, icon)
 			}
+		}
+	}
+}
+
+func TestShareDescription(t *testing.T) {
+	ingredients := []Section{{Title: "Ingredients", Ingredients: []Ingredient{
+		{Name: "Egg", Quantity: "4", Unit: "piece", Nutrients: &Nutrients{Energy: 280}},
+		{Name: "Bread", Quantity: "100", Unit: "grams", Nutrients: &Nutrients{Energy: 250}},
+	}}}
+	// Without nutrition for every ingredient there is no reliable kcal value.
+	unknown := []Section{{Title: "Ingredients", Ingredients: []Ingredient{{Name: "Egg"}}}}
+	for want, r := range map[string]Recipe{
+		"25 min · 265 kcal per portion · 2 portions | Quick lunch.":              {Description: "Quick lunch.", TotalTime: 25, Portions: 2, Sections: ingredients},
+		"530 kcal per portion · 1 portion | With Egg, Bread":                     {Portions: 1, Sections: ingredients},
+		"4 portions | With Egg":                                                  {Portions: 4, Sections: unknown},
+		"Quick lunch.":                                                           {Description: "Quick lunch."},
+		"A recipe shared from Platify, the free calorie counter and recipe app.": {},
+	} {
+		if got := r.ShareDescription(); got != want {
+			t.Errorf("got %q, want %q", got, want)
 		}
 	}
 }
