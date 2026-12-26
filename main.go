@@ -88,7 +88,6 @@ type Ingredient struct {
 	GramsPerUnit float64    `json:"grams_per_unit"`
 	Nutrients    *Nutrients `json:"nutrientsTotal"` // for the whole quantity
 	Code         string     `json:"code"`           // barcode or "common-<id>"
-	Thumbnail    string     `json:"thumbnail"`
 }
 
 // ProductPath returns the product page of the ingredient, or "" if it has none.
@@ -98,6 +97,16 @@ func (i Ingredient) ProductPath() string {
 		return "/products/" + id
 	}
 	return ""
+}
+
+// ThumbnailURL returns the photo of the ingredient's product, or "" if it has no
+// public product. Image links in the recipe JSON are ignored: the uploader sets them.
+func (i Ingredient) ThumbnailURL() string {
+	if i.ProductPath() == "" {
+		return ""
+	}
+	// The browser needs the public host, not API_BASE_URL.
+	return "https://platify.eu/api/v1/thumbnail/" + i.Code
 }
 
 type Direction struct {

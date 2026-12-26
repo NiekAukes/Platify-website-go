@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -152,6 +153,37 @@ func TestProductPath(t *testing.T) {
 		if got := (Ingredient{Code: code}).ProductPath(); got != want {
 			t.Errorf("ProductPath(%q) = %q, want %q", code, got, want)
 		}
+	}
+}
+
+func TestIngredientThumbnails(t *testing.T) {
+	t.Setenv("API_BASE_URL", "http://internal.example") // must not reach the browser
+	var r Recipe
+	if err := json.Unmarshal([]byte(`{"name":"Bread","sections":[{"title":"Ingredients","ingredients":[
+		{"name":"Spread","code":"3017620422003","thumbnail":"https://evil.example/a.jpg"},
+		{"name":"Pepper","code":"common-206"},
+		{"name":"Salt","code":"custom-abc","thumbnail":"https://evil.example/b.jpg"},
+		{"name":"Water","thumbnail":"https://evil.example/c.jpg"}]}]}`), &r); err != nil {
+		t.Fatal(err)
+	}
+	var b strings.Builder
+	if err := loadTemplates().ExecuteTemplate(&b, "recipe", r); err != nil {
+		t.Fatal(err)
+	}
+	page := b.String()
+	for _, code := range []string{"3017620422003", "common-206"} {
+		if want := `<img src="https://platify.eu/api/v1/thumbnail/` + code + `"`; !strings.Contains(page, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+	if n := strings.Count(page, "/api/v1/thumbnail/"); n != 2 {
+		t.Errorf("got %d thumbnails, want 2", n)
+	}
+	if strings.Contains(page, "internal.example") {
+		t.Error("internal API address is on the page")
+	}
+	if strings.Contains(page, "evil.example") {
+		t.Error("image link from the recipe JSON is on the page")
 	}
 }
 

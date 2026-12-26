@@ -29,7 +29,7 @@ amounts when the recipe has portions. Input: map with keys "Summary"
     <li class="ingredient-item">
       <span class="ingredient-tile" aria-hidden="true">
         {{printf "%.1s" .Name}}
-        {{if .Thumbnail}}<img src="{{.Thumbnail}}" alt="" loading="lazy" onerror="this.remove()" />{{end}}
+        {{with .ThumbnailURL}}<img src="{{.}}" alt="" loading="lazy" onerror="this.remove()" />{{end}}
       </span>
       <div>
         <p class="ingredient-name">{{with .ProductPath}}<a href="{{.}}">{{$row.Name}}</a>{{else}}{{.Name}}{{end}}</p>
