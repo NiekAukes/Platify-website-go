@@ -141,7 +141,6 @@ type ShoppingItem struct {
 }
 
 type Product struct {
-	ID        string           `json:"id"`
 	Name      string           `json:"name"`
 	Brand     string           `json:"-"`
 	Image     string           `json:"image"`
@@ -304,8 +303,13 @@ func plural(n float64, noun string) string {
 	return round(n, 1) + " " + noun
 }
 
+// assetVersion goes into the stylesheet addresses, so that browsers don't use
+// cached styles from before a deploy.
+var assetVersion = strconv.FormatInt(time.Now().Unix(), 36)
+
 func templateFuncMap() template.FuncMap {
 	return template.FuncMap{
+		"assetVersion": func() string { return assetVersion },
 		"youtubeEmbed": youtubeEmbed,
 		// dict builds a map from key-value pairs for passing props to components.
 		//   Usage: {{template "hero-image" (dict "Src" .Image "Alt" .Name)}}
@@ -459,7 +463,6 @@ func fetchOpenFoodFacts(code string) (*Product, error) {
 		name = "Product " + code
 	}
 	return &Product{
-		ID:    code,
 		Name:  name,
 		Brand: html.UnescapeString(p.Brands),
 		Image: p.Image,

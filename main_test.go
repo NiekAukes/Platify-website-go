@@ -193,7 +193,7 @@ func TestSearchIndexing(t *testing.T) {
 		case "/api/v1/recipes/1":
 			w.Write([]byte(`{"content_json":{"recipe":{"name":"Bread","image":"https://example.com/a.jpg?x=1&y=2"}}}`))
 		case "/api/v1/commonproduct/1":
-			w.Write([]byte(`{"name":"Potato","image":"p400/potato.jpg"}`))
+			w.Write([]byte(`{"id":1,"name":"Potato","image":"p400/potato.jpg"}`))
 		case "/api/v1/commonproduct/3":
 			w.Write([]byte(`{"name":"Capers","image":"p400/"}`))
 		default:
@@ -230,6 +230,10 @@ func TestSearchIndexing(t *testing.T) {
 
 	if body := get("/recipes/1").Body.String(); !strings.Contains(body, `og:title" content="Bread"`) || !strings.Contains(body, "summary_large_image") {
 		t.Error("recipe preview: want the plain recipe name and a large image")
+	}
+
+	if body := get("/faq").Body.String(); !strings.Contains(body, `/static/style.css?v=`+assetVersion+`"`) {
+		t.Error("stylesheet address has no version")
 	}
 
 	sitemap := get("/sitemap.xml").Body.String()
