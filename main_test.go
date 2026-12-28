@@ -245,6 +245,9 @@ func TestSearchIndexing(t *testing.T) {
 		if !strings.Contains(w.Body.String(), `rel="canonical" href="https://platify.eu`+path+`"`) {
 			t.Errorf("%s: missing canonical link", path)
 		}
+		if !strings.Contains(w.Body.String(), `rel="icon" href="/favicon.ico"`) {
+			t.Errorf("%s: missing favicon link", path)
+		}
 		if !strings.Contains(sitemap, "<loc>https://platify.eu"+path+"</loc>") {
 			t.Errorf("%s: missing from sitemap", path)
 		}
