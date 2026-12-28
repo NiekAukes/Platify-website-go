@@ -4,9 +4,9 @@
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="1024px"
 	 height="1024px" viewBox="0 0 1024 1024" enable-background="new 0 0 1024 1024" xml:space="preserve">
 <g id="bg">
-	<rect width="1024" height="1024"/>
+	<circle fill="#398C39" cx="512" cy="512" r="512"/>
 </g>
-<g id="Layer_1">
+<g id="Layer_1" fill="#398C39">
 	<path id="buitenbord" fill="#FFFFFF" d="M512,187c-179.49,0-325,145.51-325,325s145.51,325,325,325s325-145.51,325-325
 		S691.49,187,512,187z M512,787c-151.88,0-275-123.12-275-275s123.12-275,275-275s275,123.12,275,275S663.88,787,512,787z"/>
 	<circle id="bord" fill="#FFFFFF" cx="512" cy="512" r="200"/>

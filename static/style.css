@@ -130,7 +130,6 @@ a {
 .site-header .logo .logo-icon {
   width: 28px;
   height: 28px;
-  border-radius: 6px;
 }
 
 .site-header nav {
@@ -859,7 +858,6 @@ html[data-theme="light"] .tag-chip.colored {
 .platify-footer .badge .badge-icon {
   width: 24px;
   height: 24px;
-  border-radius: 5px;
 }
 
 .platify-footer .badge:hover {
