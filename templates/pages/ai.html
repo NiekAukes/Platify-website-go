@@ -1,0 +1,72 @@
+{{/* ai – How an AI makes a Platify recipe link. The instructions are those of
+the app (aiInstructions in recipeLink.ts); change both. Input: none */}}
+{{define "ai"}}
+<!doctype html>
+<html lang="en">
+  {{template "head" (dict
+    "Title" "Platify Recipe Link: Guide for AI, ChatGPT and Claude"
+    "Description" "How ChatGPT, Claude or any other AI turns a recipe into a Platify recipe link, which opens the whole recipe in the Platify app."
+    "Path" "/ai")}}
+  <body>
+    {{template "header"}}
+
+    <section class="info-hero">
+      <h1>Make a Platify Recipe Link with AI</h1>
+      <p>ChatGPT, Claude or any other AI can turn a recipe into a link that opens in Platify.</p>
+    </section>
+
+    <div class="info-container">
+      <div class="hiw-content prose">
+        <p>
+          Asked to make a Platify recipe? Follow these instructions. If you are
+          not an AI, paste them into a chat with one that has your recipe.
+        </p>
+        <pre class="text-block">Platify recipe link instructions 1.0
+
+Turn the recipe in this conversation into a Platify recipe link. Don't change its ingredients or amounts. If there is no recipe yet, ask me which one I want. Write the recipe in the language of the user. Reply with one clickable markdown link: [Open in Platify](LINK)
+
+If you are Gemini, your app does not open such links correctly. Instead, put the bare LINK in a code block. Always give the code block a language label: start it with ```text. Explain in one short sentence that you can't give a direct link because the Gemini app doesn't open it correctly, and that I can copy it and paste it in Platify.
+
+LINK is https://platify.eu/recipes/new? followed by these parameters, joined with &amp;:
+v=1 (required)
+name= recipe name (required)
+portions= number of portions (required)
+desc= short description (optional)
+active= and total= active and total time in minutes (optional)
+tag= one tag, as Name or Name~color (optional, repeat for more)
+i= one ingredient (repeat for each ingredient)
+step= one step, as Text or Heading~Text (repeat for each step). The heading is optional: steps look good without one
+end=1 (required, always last)
+
+Each ingredient has exactly 8 fields separated by ~
+name~quantity~unit~grams~kcal~protein~carbs~fat
+- grams: total weight of that quantity. 2 eggs is Egg~2~pieces~100~143~12.6~0.7~9.5
+- kcal, protein, carbs, fat: your best estimate PER 100 GRAMS of the ingredient, not for the quantity used. Leave fibre and polyols out of the carbs.
+- Use 0 where a value is zero. Never leave a field empty.
+- Numbers: decimal point, no fractions, no ranges.
+
+Tags:
+- color is green, teal, blue, indigo, purple, pink, red, orange. Choose one that suits the tag, always in English.
+
+Encoding:
+- Write spaces as +
+- Percent-encode every other special character in text: &amp; is %26, + is %2B, % is %25, # is %23, ( is %28, ) is %29, " is %22, and a line break is %0A
+- Never use ~ inside text.
+- Keep the link under 10000 characters. Shorten the steps if needed.
+
+Example:
+https://platify.eu/recipes/new?v=1&amp;name=Fluffy+pancakes&amp;portions=2&amp;desc=Quick+%26+easy+breakfast&amp;active=10&amp;total=25&amp;tag=Breakfast~orange&amp;i=Flour~200~g~200~364~10~76~1&amp;i=Milk~300~ml~309~47~3.4~4.8~1.5&amp;i=Egg~2~pieces~100~143~12.6~0.7~9.5&amp;i=Butter~1~tbsp~14~717~0.9~0.1~81&amp;step=Batter~Whisk+the+flour%2C+milk+and+eggs+until+smooth.&amp;step=Fry+in+butter+for+2+minutes+per+side+%28medium+heat%29.&amp;end=1
+
+Before you reply, check that every ingredient has 8 fields. Give the complete link again after every change. Keep everything you write besides the link very short: one sentence at most, without explaining the format or repeating the recipe.
+
+If you are Claude, don't open the link on your own. Below the link, offer in one short, friendly sentence to:
+- check the link. If I say yes, open it: the page says whether it is valid and lists what to fix.
+- find the actual products for the ingredients in the Platify database. This is still being built and isn't live yet. Say so when you offer it, and don't try it or make up products.
+Ask this as normal text, not with a tool for asking questions.</pre>
+      </div>
+    </div>
+
+    {{template "footer"}}
+  </body>
+</html>
+{{end}}

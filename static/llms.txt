@@ -1,0 +1,8 @@
+# Platify
+
+> Platify is a free calorie counter and recipe app for Android.
+
+An AI can turn any recipe into a Platify recipe link: a https://platify.eu/recipes/new link that contains the whole recipe as readable text. Opening it shows the recipe, and the user can save it in the app. No account or upload is needed.
+
+- [Platify recipe link instructions](https://platify.eu/ai): read this before making a link
+- [How it works](https://platify.eu/how-it-works): what the app does

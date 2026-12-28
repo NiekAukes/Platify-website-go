@@ -1,0 +1,36 @@
+{{/* invalid-link – Everything wrong with a recipe link, with a message for the AI
+that made it. Agents read this page, so it must work without JavaScript. Input:
+map with "Errors" ([]string), "Message" and "Version" */}}
+{{define "invalid-link"}}
+<!doctype html>
+<html lang="en">
+  {{template "head" (dict "Title" "Invalid Platify recipe link")}}
+  <body>
+    {{template "header"}}
+
+    <section class="info-hero">
+      <h1>Invalid Platify recipe link</h1>
+      <p>Send the message below to the AI that made this link, so it can fix it.</p>
+    </section>
+
+    <div class="info-container">
+      <div class="hiw-content prose">
+        <h2>Errors</h2>
+        <ul>
+          {{range .Errors}}
+          <li>{{.}}</li>
+          {{end}}
+        </ul>
+        <p>Supported versions: {{.Version}}.</p>
+
+        <h2>Message for the AI</h2>
+        <pre class="text-block">{{.Message}}</pre>
+        {{template "copy-button" (dict "Text" .Message "Label" "Copy message for the AI")}}
+        <p>The link format is explained in the <a href="/ai">guide for AIs</a>.</p>
+      </div>
+    </div>
+
+    {{template "footer"}}
+  </body>
+</html>
+{{end}}

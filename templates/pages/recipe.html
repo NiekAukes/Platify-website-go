@@ -20,6 +20,7 @@
           <p class="description">{{.Description}}</p>
           {{end}}
           {{template "cooking-info" .}}
+          {{if .Link}}{{template "link-notice" .}}{{end}}
         </div>
       </header>
 
@@ -45,7 +46,7 @@
       </div>
     </main>
 
-    {{template "platify-badge" "Shared from Platify"}}
+    {{template "platify-badge" (or (and .Link "Platify") "Shared from Platify")}}
   </body>
 </html>
 {{end}}

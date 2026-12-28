@@ -876,6 +876,46 @@ html[data-theme="light"] .tag-chip.colored {
   aspect-ratio: 1;
 }
 
+/* ── Recipe links made by AI ────────────────────────── */
+button.btn-secondary {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.link-notice {
+  margin-top: 28px;
+  padding: 20px;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.text-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.text-block {
+  margin: 16px 0;
+  padding: 20px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ── Error state ────────────────────────────────────── */
 .error-state {
   text-align: center;

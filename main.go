@@ -62,6 +62,13 @@ type Recipe struct {
 	Grams       float64   `json:"grams"`      // weight of the prepared dish
 	ActiveTime  float64   `json:"activeTime"` // minutes
 	TotalTime   float64   `json:"totalTime"`  // minutes
+
+	Link *RecipeLink `json:"-"` // only for a recipe read from a link
+}
+
+type RecipeLink struct {
+	URL    string
+	AppURL template.URL
 }
 
 type Tag struct {
@@ -236,11 +243,7 @@ func (r Recipe) ShareDescription() string {
 		if sum.Total != nil {
 			facts = append(facts, round(sum.Total.Energy/r.Portions, 0)+" kcal per portion")
 		}
-		if r.Portions == 1 {
-			facts = append(facts, "1 portion")
-		} else {
-			facts = append(facts, round(r.Portions, 1)+" portions")
-		}
+		facts = append(facts, plural(r.Portions, "portion"))
 	}
 
 	text := strings.TrimSpace(r.Description)
@@ -265,6 +268,14 @@ func (r Recipe) ShareDescription() string {
 	return strings.Join(parts, " | ")
 }
 
+// LinkStatus tells an AI that opens its own link that the link is right.
+func (r Recipe) LinkStatus() string {
+	return fmt.Sprintf("Valid Platify recipe link (format v%s): %s, %s, %s.", recipeLinkVersion,
+		plural(r.Portions, "portion"),
+		plural(float64(len(r.Sections[0].Ingredients)), "ingredient"),
+		plural(float64(len(r.Sections[1].Directions)), "step"))
+}
+
 // ─── Template helpers ────────────────────────────────────────────────────────
 
 var youtubeLink = regexp.MustCompile(
@@ -283,6 +294,14 @@ func youtubeEmbed(link string) string {
 func round(f float64, decimals int) string {
 	p := math.Pow10(decimals)
 	return strconv.FormatFloat(math.Round(f*p)/p, 'f', -1, 64)
+}
+
+// plural renders a count with its noun, such as "1 portion" or "2.5 portions".
+func plural(n float64, noun string) string {
+	if n != 1 {
+		noun += "s"
+	}
+	return round(n, 1) + " " + noun
 }
 
 func templateFuncMap() template.FuncMap {
@@ -526,6 +545,30 @@ func handleRecipe(c *gin.Context) {
 	c.HTML(http.StatusOK, "recipe", recipe)
 }
 
+// handleRecipeLink shows the recipe in a link made by an AI, see recipelink.go.
+func handleRecipeLink(c *gin.Context) {
+	query := c.Request.URL.RawQuery
+	recipe, errors, newer := parseRecipeLink(recipeLinkBase + query)
+	if newer {
+		errors = []string{"The link has a newer format version than this website supports. Use v=" + recipeLinkVersion + "."}
+	}
+	if len(errors) > 0 {
+		// Not 400: many AI browsing tools hide the page then, and with it the errors.
+		c.HTML(http.StatusOK, "invalid-link", gin.H{
+			"Errors":  errors,
+			"Message": aiFeedback(errors),
+			"Version": recipeLinkVersion,
+		})
+		return
+	}
+	recipe.Link = &RecipeLink{
+		URL: recipeLinkBase + query,
+		// html/template blocks unknown schemes; the fixed prefix makes this one safe.
+		AppURL: template.URL("platify://recipes/new?" + query),
+	}
+	c.HTML(http.StatusOK, "recipe", recipe)
+}
+
 func handleProduct(c *gin.Context) {
 	id := c.Param("id")
 
@@ -599,6 +642,10 @@ func handleHowItWorks(c *gin.Context) {
 	c.HTML(http.StatusOK, "how-it-works", nil)
 }
 
+func handleAI(c *gin.Context) {
+	c.HTML(http.StatusOK, "ai", nil)
+}
+
 func renderError(c *gin.Context, status int, title, message string) {
 	c.HTML(status, "error", gin.H{
 		"Title":   title,
@@ -625,6 +672,7 @@ func newRouter() *gin.Engine {
 	}
 
 	get("/", handleHome)
+	get("/recipes/new", noindex, handleRecipeLink)
 	get("/recipes/:id", noindex, handleRecipe)
 	get("/products/:id", noindex, handleProduct)
 	get("/privacy-policy", handlePrivacyPolicy)
@@ -632,6 +680,7 @@ func newRouter() *gin.Engine {
 	get("/contact", handleContact)
 	get("/how-it-works", handleHowItWorks)
 	get("/delete-account", handleDeleteAccount)
+	get("/ai", handleAI)
 
 	// file serving for app-ads.txt (for ad monetization compliance)
 	get("/app-ads.txt", func(c *gin.Context) {
@@ -645,6 +694,7 @@ func newRouter() *gin.Engine {
 	router.StaticFile("/favicon.ico", "static/favicon.ico")
 	router.StaticFile("/robots.txt", "static/robots.txt")
 	router.StaticFile("/sitemap.xml", "static/sitemap.xml")
+	router.StaticFile("/llms.txt", "static/llms.txt")
 
 	router.NoRoute(func(c *gin.Context) {
 		renderError(c, http.StatusNotFound,

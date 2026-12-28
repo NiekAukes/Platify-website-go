@@ -1,0 +1,25 @@
+{{/* copy-button – Button that copies a text. Input: map with keys "Text" (what
+to copy) and "Label" */}}
+{{define "copy-button"}}
+<button type="button" class="btn-secondary" aria-live="polite" data-copy="{{.Text}}">{{.Label}}</button>
+<script>
+  (function () {
+    var btn = document.currentScript.previousElementSibling;
+    var label = btn.textContent;
+    function show(text) {
+      btn.textContent = text;
+      setTimeout(function () {
+        btn.textContent = label;
+      }, 2000);
+    }
+    btn.addEventListener("click", async function () {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        show("Copied");
+      } catch (e) {
+        show("Could not copy");
+      }
+    });
+  })();
+</script>
+{{end}}
